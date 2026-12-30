@@ -1,0 +1,2193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LOCKED IN — 5 Keys to Exit (Cyber Escape Room)</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --bg-panel: #0e1626;
+      --bg-panel-2: #131d33;
+      --border: #233252;
+      --text: #e2e8f0;
+      --muted: #8da0bd;
+      --cyan: #22d3ee;
+      --green: #10b981;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --purple: #a78bfa;
+      --blue: #3b82f6;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; }
+    body {
+      font-family: var(--sans);
+      background:
+        radial-gradient(circle at 15% 15%, rgba(34, 211, 238, 0.08), transparent 35%),
+        radial-gradient(circle at 85% 80%, rgba(239, 68, 68, 0.07), transparent 40%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    button, input, textarea, select {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    .mono { font-family: var(--mono); }
+    .hidden { display: none !important; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      padding: 0.6rem 1.1rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-panel-2);
+      color: var(--text);
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .btn:hover { border-color: var(--cyan); background: #192642; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary {
+      background: linear-gradient(135deg, #0891b2, #10b981);
+      border-color: transparent;
+      color: #041016;
+    }
+    .btn-primary:hover { filter: brightness(1.08); border-color: transparent; }
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.16);
+      border-color: rgba(239, 68, 68, 0.55);
+      color: #fca5a5;
+    }
+    .btn-danger:hover { background: rgba(239, 68, 68, 0.28); border-color: var(--red); }
+    .btn-amber {
+      background: rgba(245, 158, 11, 0.14);
+      border-color: rgba(245, 158, 11, 0.5);
+      color: #fcd34d;
+    }
+    .btn-amber:hover { background: rgba(245, 158, 11, 0.24); }
+    .btn-sm { padding: 0.35rem 0.7rem; font-size: 0.8rem; border-radius: 6px; }
+
+    /* Lobby Screen */
+    .lobby {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+    }
+    .lobby-card {
+      width: 100%;
+      max-width: 720px;
+      background: rgba(14, 22, 38, 0.95);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 2rem;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+    .badge {
+      display: inline-block;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      border: 1px solid rgba(34, 211, 238, 0.45);
+      background: rgba(34, 211, 238, 0.1);
+      color: var(--cyan);
+      margin-bottom: 0.75rem;
+    }
+    .lobby h1 {
+      font-size: 2rem;
+      line-height: 1.2;
+      margin-bottom: 0.6rem;
+      letter-spacing: -0.02em;
+    }
+    .lobby-sub {
+      color: var(--muted);
+      margin-bottom: 1.4rem;
+      font-size: 0.97rem;
+    }
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.75rem;
+      margin-bottom: 1.5rem;
+    }
+    .stat-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.75rem;
+      text-align: center;
+    }
+    .stat-box strong {
+      display: block;
+      font-size: 1.15rem;
+      color: var(--cyan);
+      font-family: var(--mono);
+    }
+    .stat-box span { font-size: 0.75rem; color: var(--muted); }
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.9rem;
+      margin-bottom: 1rem;
+    }
+    .field label {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 0.35rem;
+      font-weight: 600;
+    }
+    .field input, .field textarea {
+      width: 100%;
+      padding: 0.65rem 0.8rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      font-size: 0.92rem;
+      outline: none;
+    }
+    .field input:focus, .field textarea:focus {
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.14);
+    }
+    .lobby-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-top: 1.25rem;
+    }
+    .info-note {
+      margin-top: 1.2rem;
+      padding: 0.8rem 1rem;
+      border-radius: 10px;
+      border-left: 3px solid var(--amber);
+      background: rgba(245, 158, 11, 0.08);
+      font-size: 0.85rem;
+      color: #fde68a;
+    }
+
+    /* Main App Layout */
+    .app {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.75rem 1.2rem;
+      background: rgba(9, 13, 24, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+    }
+    .brand-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: var(--cyan);
+      box-shadow: 0 0 10px var(--cyan);
+    }
+    .brand h2 { font-size: 1rem; letter-spacing: 0.03em; }
+    .brand small { color: var(--muted); display: block; font-size: 0.75rem; }
+
+    .top-metrics {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      flex-wrap: wrap;
+    }
+    .pill {
+      padding: 0.35rem 0.75rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-panel);
+      font-family: var(--mono);
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+    .pill-timer {
+      font-size: 1.05rem;
+      color: var(--green);
+      border-color: rgba(16, 185, 129, 0.45);
+      min-width: 96px;
+      text-align: center;
+    }
+    .pill-timer.warn {
+      color: var(--amber);
+      border-color: rgba(245, 158, 11, 0.55);
+    }
+    .pill-timer.danger {
+      color: #fca5a5;
+      border-color: var(--red);
+      background: rgba(239, 68, 68, 0.16);
+      animation: pulse 1s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.45); }
+      50% { box-shadow: 0 0 0 8px rgba(239, 68, 68, 0); }
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-8px); }
+      40%, 80% { transform: translateX(8px); }
+    }
+    .shake { animation: shake 0.38s ease; }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: 270px 1fr;
+      flex: 1;
+      min-height: 0;
+    }
+    .sidebar {
+      border-right: 1px solid var(--border);
+      background: rgba(10, 16, 29, 0.82);
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+    .nav-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+      padding: 0.4rem 0.5rem 0.15rem;
+      font-weight: 700;
+    }
+    .nav-item {
+      width: 100%;
+      text-align: left;
+      padding: 0.65rem 0.75rem;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: transparent;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      transition: all 0.15s ease;
+    }
+    .nav-item:hover { background: var(--bg-panel); border-color: var(--border); }
+    .nav-item.active {
+      background: rgba(34, 211, 238, 0.1);
+      border-color: rgba(34, 211, 238, 0.5);
+    }
+    .nav-item.exit-item.unlocked {
+      border-color: rgba(239, 68, 68, 0.55);
+      background: rgba(239, 68, 68, 0.08);
+    }
+    .nav-title { font-size: 0.88rem; font-weight: 600; display: block; }
+    .nav-sub { font-size: 0.72rem; color: var(--muted); display: block; }
+    .nav-status {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      padding: 0.18rem 0.45rem;
+      border-radius: 6px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .nav-status.done {
+      color: var(--green);
+      border-color: rgba(16, 185, 129, 0.5);
+      background: rgba(16, 185, 129, 0.1);
+    }
+    .nav-status.lock { color: var(--amber); border-color: rgba(245, 158, 11, 0.4); }
+
+    .content {
+      padding: 1.4rem;
+      max-width: 1080px;
+      width: 100%;
+      margin: 0 auto;
+    }
+    .panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.25rem;
+      margin-bottom: 1.1rem;
+    }
+    .panel-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 0.9rem;
+    }
+    .stage-title-row {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+    }
+    .avatar {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1.2rem;
+      color: #05111b;
+      flex-shrink: 0;
+    }
+    .hint-quote {
+      background: rgba(34, 211, 238, 0.07);
+      border-left: 3px solid var(--cyan);
+      padding: 0.85rem 1rem;
+      border-radius: 8px;
+      font-size: 0.94rem;
+      margin-bottom: 0.9rem;
+    }
+    .hint-quote strong { color: var(--cyan); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; display: block; margin-bottom: 0.25rem; }
+
+    /* Letter Styling */
+    .letter-paper {
+      background: linear-gradient(180deg, #1b2438 0%, #141c2d 100%);
+      border: 1px solid #35466b;
+      border-radius: 12px;
+      padding: 1.5rem 1.75rem;
+      font-family: Georgia, "Times New Roman", serif;
+      line-height: 1.75;
+      color: #e8eef7;
+      box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.35);
+    }
+    .letter-paper h3 {
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      letter-spacing: 0.14em;
+      color: var(--amber);
+      text-transform: uppercase;
+      margin-bottom: 1rem;
+    }
+    .letter-paper ol { margin: 0.8rem 0 0.8rem 1.4rem; }
+    .letter-paper li { margin-bottom: 0.35rem; color: #fde68a; }
+
+    /* Terminal */
+    .terminal-wrap {
+      border: 1px solid #263858;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #05080f;
+      margin-bottom: 1rem;
+    }
+    .terminal-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.45rem 0.85rem;
+      background: #0f172a;
+      border-bottom: 1px solid #1e2d4a;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .term-dots { display: flex; gap: 6px; align-items: center; }
+    .term-dots span { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+    .term-output {
+      padding: 0.9rem 1rem;
+      font-family: var(--mono);
+      font-size: 0.83rem;
+      line-height: 1.5;
+      max-height: 310px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+      color: #d1fae5;
+    }
+    .term-entry-cmd { color: var(--cyan); margin-top: 0.55rem; }
+    .term-entry-cmd:first-child { margin-top: 0; }
+    .term-entry-res { color: #cbd5e1; margin-top: 0.15rem; }
+    .term-entry-ok { color: #34d399; }
+    .term-entry-err { color: #f87171; }
+    .term-entry-warn { color: #fbbf24; }
+    .term-input-row {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.55rem 0.85rem;
+      border-top: 1px solid #1e2d4a;
+      background: #080d18;
+    }
+    .term-prompt {
+      font-family: var(--mono);
+      font-size: 0.83rem;
+      color: var(--green);
+      white-space: nowrap;
+    }
+    .term-input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      font-family: var(--mono);
+      font-size: 0.85rem;
+      color: #f8fafc;
+    }
+    .quick-cmds {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-bottom: 0.9rem;
+    }
+    .chip {
+      padding: 0.28rem 0.6rem;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #0b1324;
+      color: var(--cyan);
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      cursor: pointer;
+    }
+    .chip:hover { border-color: var(--cyan); background: #13203b; }
+
+    /* Flag Grid */
+    .flags-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.9rem;
+    }
+    .flag-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.95rem;
+    }
+    .flag-card.solved {
+      border-color: rgba(16, 185, 129, 0.55);
+      background: rgba(16, 185, 129, 0.06);
+    }
+    .flag-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.45rem;
+    }
+    .flag-card h4 { font-size: 0.9rem; }
+    .flag-card p { font-size: 0.8rem; color: var(--muted); margin-bottom: 0.65rem; }
+    .flag-input-row { display: flex; gap: 0.5rem; }
+    .flag-input-row input {
+      flex: 1;
+      padding: 0.5rem 0.65rem;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--bg-panel);
+      font-family: var(--mono);
+      font-size: 0.83rem;
+      outline: none;
+    }
+    .flag-input-row input:focus { border-color: var(--cyan); }
+    .feedback {
+      margin-top: 0.45rem;
+      font-size: 0.78rem;
+      min-height: 1.1em;
+    }
+    .feedback.ok { color: var(--green); }
+    .feedback.err { color: #f87171; }
+    .feedback.warn { color: var(--amber); }
+
+    /* Progressive Hints */
+    .hints-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 0.5rem;
+    }
+    .hint-box {
+      margin-top: 0.65rem;
+      padding: 0.7rem 0.9rem;
+      border-radius: 8px;
+      border: 1px dashed rgba(245, 158, 11, 0.45);
+      background: rgba(245, 158, 11, 0.07);
+      font-size: 0.84rem;
+      color: #fde68a;
+    }
+
+    /* Exit Room Bomb */
+    .bomb-shell {
+      background: radial-gradient(circle at top, #1f1419 0%, #0b0e17 70%);
+      border: 2px solid #59262e;
+      border-radius: 16px;
+      padding: 1.4rem;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+    }
+    .decoy-banner {
+      border: 1px solid rgba(239, 68, 68, 0.75);
+      background: rgba(239, 68, 68, 0.14);
+      border-radius: 10px;
+      padding: 0.8rem 1rem;
+      font-family: var(--mono);
+      font-size: 0.84rem;
+      color: #fecaca;
+      margin-bottom: 1rem;
+      animation: pulse 1.8s infinite;
+    }
+    .bomb-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.1rem;
+      margin-top: 1rem;
+    }
+    .keypad-panel, .wires-panel {
+      background: rgba(9, 13, 24, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1rem;
+    }
+    .keypad-screen {
+      background: #040a08;
+      border: 1px solid #1e3a32;
+      border-radius: 8px;
+      padding: 0.75rem;
+      text-align: center;
+      font-family: var(--mono);
+      font-size: 2rem;
+      letter-spacing: 0.35em;
+      color: var(--cyan);
+      margin-bottom: 0.8rem;
+      min-height: 60px;
+    }
+    .keypad-screen.ok { color: var(--green); border-color: var(--green); }
+    .keypad-screen.err { color: var(--red); border-color: var(--red); }
+    .keypad-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.45rem;
+    }
+    .key-btn {
+      padding: 0.7rem;
+      font-family: var(--mono);
+      font-size: 1.05rem;
+      font-weight: 700;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-panel-2);
+      cursor: pointer;
+    }
+    .key-btn:hover { border-color: var(--cyan); background: #1c2c4c; }
+
+    .wire-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.7rem 0.8rem;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-panel);
+      margin-bottom: 0.65rem;
+    }
+    .wire-line {
+      flex: 1;
+      height: 12px;
+      border-radius: 999px;
+      position: relative;
+    }
+    .wire-line.cut {
+      background: transparent !important;
+      border-top: 3px dashed #475569;
+      height: 3px;
+    }
+    .wire-meta {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      min-width: 96px;
+      color: var(--text);
+    }
+
+    .collected-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 0.5rem;
+      margin-top: 0.75rem;
+    }
+    .collected-chip {
+      padding: 0.45rem 0.55rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      font-family: var(--mono);
+      font-size: 0.72rem;
+    }
+    .collected-chip.odd { border-color: rgba(34, 211, 238, 0.35); }
+    .collected-chip strong { color: var(--cyan); display: block; font-size: 0.68rem; }
+
+    /* Modal (Toolkit / Letter / End Screen) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(2, 6, 15, 0.78);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+    .modal {
+      width: 100%;
+      max-width: 780px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.4rem;
+      box-shadow: 0 25px 70px rgba(0, 0, 0, 0.65);
+    }
+    .tool-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-bottom: 1rem;
+    }
+    .tool-tab {
+      padding: 0.4rem 0.7rem;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+    .tool-tab.active {
+      border-color: var(--cyan);
+      color: var(--cyan);
+      background: rgba(34, 211, 238, 0.1);
+    }
+    .leaderboard-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+      margin-top: 0.6rem;
+    }
+    .leaderboard-table th, .leaderboard-table td {
+      padding: 0.5rem 0.6rem;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+    .leaderboard-table th { color: var(--muted); font-size: 0.75rem; text-transform: uppercase; }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+      .workspace { grid-template-columns: 1fr; }
+      .sidebar {
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+        flex-direction: row;
+        overflow-x: auto;
+        padding: 0.6rem;
+      }
+      .nav-label { display: none; }
+      .nav-item { min-width: 160px; }
+      .flags-grid, .bomb-grid, .form-grid { grid-template-columns: 1fr; }
+      .stats-row { grid-template-columns: repeat(2, 1fr); }
+      .collected-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- LOBBY SCREEN -->
+  <section id="lobbyScreen" class="lobby">
+    <div class="lobby-card">
+      <span class="badge">Offline-Ready • Unlimited Players • 45:00 Timer</span>
+      <h1>LOCKED IN: Five Keys to Exit</h1>
+      <p class="lobby-sub">
+        You and your team are trapped in a sealed facility with <strong>5 missing cyber-analysts</strong>.
+        Start from the opening letter, follow each girl's <strong>1 hint</strong>, use real <strong>Linux commands, CTF tokens, and password cracking</strong>
+        to recover <strong>2 flags per stage (10 total)</strong>, then defuse the <strong>tricky Exit Room bomb</strong> before time expires.
+      </p>
+
+      <div class="stats-row">
+        <div class="stat-box"><strong>45:00</strong><span>Countdown</span></div>
+        <div class="stat-box"><strong>5 Stages</strong><span>1 Hint Each</span></div>
+        <div class="stat-box"><strong>10 Flags</strong><span>2 Per Stage</span></div>
+        <div class="stat-box"><strong>Any Size</strong><span>Solo or Teams</span></div>
+      </div>
+
+      <div class="form-grid">
+        <div class="field">
+          <label for="teamNameInput">Player / Team Name</label>
+          <input id="teamNameInput" type="text" placeholder="e.g., Cyber Squad Alpha" maxlength="40" />
+        </div>
+        <div class="field">
+          <label for="playerCountInput">Number of Players (No Limit)</label>
+          <input id="playerCountInput" type="number" min="1" placeholder="e.g., 4 or 30" value="1" />
+        </div>
+      </div>
+      <div class="field">
+        <label for="rosterInput">Player Names (Optional — shown on final completion card)</label>
+        <input id="rosterInput" type="text" placeholder="e.g., Alex, Sam, Riya, Dev..." />
+      </div>
+
+      <div class="lobby-actions">
+        <button id="startBtn" class="btn btn-primary" style="padding: 0.75rem 1.6rem; font-size: 0.98rem;">
+          ▶ Begin 45-Minute Mission
+        </button>
+        <button id="resumeBtn" class="btn hidden">
+          ↻ Resume Saved Session
+        </button>
+        <button id="openBoardLobbyBtn" class="btn">
+          🏆 Local Scoreboard
+        </button>
+      </div>
+
+      <div class="info-note">
+        <strong>Multi-Player Hosting Tip:</strong> Because this entire escape room is a single self-contained HTML file with zero server bottleneck,
+        <strong>any number of players or teams</strong> can open it at the same time on their own laptops/phones and submit their copyable result code at the end.
+      </div>
+    </div>
+  </section>
+
+  <!-- MAIN GAME APP -->
+  <div id="gameApp" class="app hidden">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <div>
+          <h2>LOCKED IN // CYBER ESCAPE</h2>
+          <small id="topTeamLabel">Team: —</small>
+        </div>
+      </div>
+      <div class="top-metrics">
+        <div class="pill" id="topFlagsPill">FLAGS: 0 / 10</div>
+        <div class="pill pill-timer" id="topTimerPill">45:00</div>
+        <button class="btn btn-sm" id="btnShowLetter">✉ Letter</button>
+        <button class="btn btn-sm btn-amber" id="btnShowToolkit">🧰 Decoder Toolkit</button>
+        <button class="btn btn-sm btn-danger" id="btnReset">↺ Reset</button>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <aside class="sidebar" id="sidebarNav"></aside>
+      <main class="content" id="mainContent"></main>
+    </div>
+  </div>
+
+  <!-- MODAL: OPENING LETTER -->
+  <div id="letterModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="panel-header">
+        <h3>✉ Opening Letter (Found on the Floor)</h3>
+        <button class="btn btn-sm" data-close="letterModal">✕ Close</button>
+      </div>
+      <div class="letter-paper">
+        <h3>// CLASSIFIED MESSAGE — READ EVERY WORD</h3>
+        <p>
+          If you are reading this, the blast doors have already sealed behind you.
+          Five analysts—<strong>Maya, Priya, Ananya, Zoya, and Nisha</strong>—are trapped across five locked terminals.
+          Each one can give you <strong>one hint</strong>. Each stage hides <strong>two flags</strong>. Collect all <strong>ten</strong> to unseal the Exit Room.
+        </p>
+        <p style="margin-top: 0.9rem;">
+          When the Exit clock begins to scream, remember these <strong>three truths</strong>:
+        </p>
+        <ol>
+          <li><strong>The loudest color lies.</strong> Trust encrypted traffic, never flashing alarms.</li>
+          <li><strong>Only odd doors speak the truth</strong>—and only their <strong>first voice</strong> counts.</li>
+          <li><strong>Mirrors flip both order and value</strong> (what seems first is last, and partners sum to nine).</li>
+        </ol>
+        <p style="margin-top: 0.9rem; color: #94a3b8; font-size: 0.9rem;">
+          You have <strong>45 minutes</strong>. Use your terminal, read every header, inspect every hidden dot, and trust no default password.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: DECODER TOOLKIT -->
+  <div id="toolkitModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="panel-header">
+        <div>
+          <h3>🧰 Offline Agent Toolkit</h3>
+          <small style="color: var(--muted);">Built-in decoders, transforms & live MD5 hash checker — zero internet needed.</small>
+        </div>
+        <button class="btn btn-sm" data-close="toolkitModal">✕ Close</button>
+      </div>
+
+      <div class="tool-tabs" id="toolTabs">
+        <button class="tool-tab active" data-tool="b64">Base64 / Base64URL</button>
+        <button class="tool-tab" data-tool="hex">Hex ↔ ASCII</button>
+        <button class="tool-tab" data-tool="rot">ROT13 / Caesar</button>
+        <button class="tool-tab" data-tool="url">URL Decode</button>
+        <button class="tool-tab" data-tool="rev">Reverse & Mirror</button>
+        <button class="tool-tab" data-tool="md5">MD5 Hash Checker</button>
+      </div>
+
+      <div class="field" style="margin-bottom: 0.75rem;">
+        <label for="toolInput">Input</label>
+        <textarea id="toolInput" rows="3" class="mono" placeholder="Paste token, ciphertext, hex, JWT payload, or password..."></textarea>
+      </div>
+
+      <div id="caesarControls" class="hidden" style="margin-bottom: 0.75rem; display: flex; align-items: center; gap: 0.75rem;">
+        <label for="caesarShift" style="font-size: 0.85rem; color: var(--muted);">Shift: <strong id="caesarShiftVal" class="mono" style="color: var(--cyan);">13</strong></label>
+        <input id="caesarShift" type="range" min="-25" max="25" value="13" style="flex: 1;" />
+      </div>
+
+      <div style="display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.75rem;" id="toolActionBtns"></div>
+
+      <div class="field">
+        <label for="toolOutput">Output</label>
+        <textarea id="toolOutput" rows="3" class="mono" readonly placeholder="Result appears here..."></textarea>
+      </div>
+      <div id="md5HintNote" class="hidden info-note" style="margin-top: 0.75rem;">
+        Tip: Try hashing words from Stage 4's <code>clues.txt</code> to compare against <code>2cc383d786abcd4e2664416370a97dee</code>.
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: SCOREBOARD -->
+  <div id="boardModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="panel-header">
+        <h3>🏆 Local Device Scoreboard</h3>
+        <div style="display: flex; gap: 0.5rem;">
+          <button class="btn btn-sm btn-danger" id="btnClearBoard">Clear</button>
+          <button class="btn btn-sm" data-close="boardModal">✕ Close</button>
+        </div>
+      </div>
+      <p style="font-size: 0.84rem; color: var(--muted); margin-bottom: 0.6rem;">
+        Tracks completed runs saved on this browser. For multi-device events, collect each team's copyable Verification Summary from the end screen.
+      </p>
+      <div id="boardContainer"></div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    //  PURE-JS MD5 IMPLEMENTATION (RFC 1321) — 100% OFFLINE
+    // =========================================================================
+    function md5(str) {
+      function cmn(q, a, b, x, s, t) {
+        a = add32(add32(a, q), add32(x, t));
+        return add32((a << s) | (a >>> (32 - s)), b);
+      }
+      function ff(a, b, c, d, x, s, t) { return cmn((b & c) | ((~b) & d), a, b, x, s, t); }
+      function gg(a, b, c, d, x, s, t) { return cmn((b & d) | (c & (~d)), a, b, x, s, t); }
+      function hh(a, b, c, d, x, s, t) { return cmn(b ^ c ^ d, a, b, x, s, t); }
+      function ii(a, b, c, d, x, s, t) { return cmn(c ^ (b | (~d)), a, b, x, s, t); }
+      function add32(a, b) { return (a + b) & 0xFFFFFFFF; }
+      function md5cycle(x, k) {
+        let a = x[0], b = x[1], c = x[2], d = x[3];
+        a=ff(a,b,c,d,k[0],7,-680876936);d=ff(d,a,b,c,k[1],12,-389564586);c=ff(c,d,a,b,k[2],17,606105819);b=ff(b,c,d,a,k[3],22,-1044525330);
+        a=ff(a,b,c,d,k[4],7,-176418897);d=ff(d,a,b,c,k[5],12,1200080426);c=ff(c,d,a,b,k[6],17,-1473231341);b=ff(b,c,d,a,k[7],22,-45705983);
+        a=ff(a,b,c,d,k[8],7,1770035416);d=ff(d,a,b,c,k[9],12,-1958414417);c=ff(c,d,a,b,k[10],17,-42063);b=ff(b,c,d,a,k[11],22,-1990404162);
+        a=ff(a,b,c,d,k[12],7,1804603682);d=ff(d,a,b,c,k[13],12,-40341101);c=ff(c,d,a,b,k[14],17,-1502002290);b=ff(b,c,d,a,k[15],22,1236535329);
+        a=gg(a,b,c,d,k[1],5,-165796510);d=gg(d,a,b,c,k[6],9,-1069501632);c=gg(c,d,a,b,k[11],14,643717713);b=gg(b,c,d,a,k[0],20,-373897302);
+        a=gg(a,b,c,d,k[5],5,-701558691);d=gg(d,a,b,c,k[10],9,38016083);c=gg(c,d,a,b,k[15],14,-660478335);b=gg(b,c,d,a,k[4],20,-405537848);
+        a=gg(a,b,c,d,k[9],5,568446438);d=gg(d,a,b,c,k[14],9,-1019803690);c=gg(c,d,a,b,k[3],14,-187363961);b=gg(b,c,d,a,k[8],20,1163531501);
+        a=gg(a,b,c,d,k[13],5,-1444681467);d=gg(d,a,b,c,k[2],9,-51403784);c=gg(c,d,a,b,k[7],14,1735328473);b=gg(b,c,d,a,k[12],20,-1926607734);
+        a=hh(a,b,c,d,k[5],4,-378558);d=hh(d,a,b,c,k[8],11,-2022574463);c=hh(c,d,a,b,k[11],16,1839030562);b=hh(b,c,d,a,k[14],23,-35309556);
+        a=hh(a,b,c,d,k[1],4,-1530992060);d=hh(d,a,b,c,k[4],11,1272893353);c=hh(c,d,a,b,k[7],16,-155497632);b=hh(b,c,d,a,k[10],23,-1094730640);
+        a=hh(a,b,c,d,k[13],4,681279174);d=hh(d,a,b,c,k[0],11,-358537222);c=hh(c,d,a,b,k[3],16,-722521979);b=hh(b,c,d,a,k[6],23,76029189);
+        a=hh(a,b,c,d,k[9],4,-640364487);d=hh(d,a,b,c,k[12],11,-421815835);c=hh(c,d,a,b,k[15],16,530742520);b=hh(b,c,d,a,k[2],23,-995338651);
+        a=ii(a,b,c,d,k[0],6,-198630844);d=ii(d,a,b,c,k[7],10,1126891415);c=ii(c,d,a,b,k[14],15,-1416354905);b=ii(b,c,d,a,k[5],21,-57434055);
+        a=ii(a,b,c,d,k[12],6,1700485571);d=ii(d,a,b,c,k[3],10,-1894986606);c=ii(c,d,a,b,k[10],15,-1051523);b=ii(b,c,d,a,k[1],21,-2054922799);
+        a=ii(a,b,c,d,k[8],6,1873313359);d=ii(d,a,b,c,k[15],10,-30611744);c=ii(c,d,a,b,k[6],15,-1560198380);b=ii(b,c,d,a,k[13],21,1309151649);
+        a=ii(a,b,c,d,k[4],6,-145523070);d=ii(d,a,b,c,k[11],10,-1120210379);c=ii(c,d,a,b,k[2],15,718787259);b=ii(b,c,d,a,k[9],21,-343485551);
+        x[0]=add32(a,x[0]);x[1]=add32(b,x[1]);x[2]=add32(c,x[2]);x[3]=add32(d,x[3]);
+      }
+      function md5blk(s) {
+        const blks = [];
+        for (let i = 0; i < 64; i += 4) {
+          blks[i >> 2] = s.charCodeAt(i) + (s.charCodeAt(i+1) << 8) + (s.charCodeAt(i+2) << 16) + (s.charCodeAt(i+3) << 24);
+        }
+        return blks;
+      }
+      const utf8 = unescape(encodeURIComponent(str));
+      const n = utf8.length;
+      const state = [1732584193, -271733879, -1732584194, 271733878];
+      let i;
+      for (i = 64; i <= n; i += 64) md5cycle(state, md5blk(utf8.substring(i - 64, i)));
+      const tailStr = utf8.substring(i - 64);
+      const tail = new Array(16).fill(0);
+      for (i = 0; i < tailStr.length; i++) tail[i >> 2] |= tailStr.charCodeAt(i) << ((i % 4) << 3);
+      tail[i >> 2] |= 0x80 << ((i % 4) << 3);
+      if (i > 55) { md5cycle(state, tail); tail.fill(0); }
+      tail[14] = n * 8;
+      md5cycle(state, tail);
+      const hex = '0123456789abcdef';
+      let out = '';
+      for (let w = 0; w < 4; w++) {
+        for (let j = 0; j < 4; j++) {
+          const byte = (state[w] >>> (j * 8)) & 0xFF;
+          out += hex[byte >>> 4] + hex[byte & 0x0F];
+        }
+      }
+      return out;
+    }
+
+    // =========================================================================
+    //  TRANSFORM HELPERS
+    // =========================================================================
+    const revStr = (s) => s.split('').reverse().join('');
+    const rotN = (s, n) => s.replace(/[a-zA-Z]/g, (c) => {
+      const base = c <= 'Z' ? 65 : 97;
+      return String.fromCharCode(((c.charCodeAt(0) - base + n) % 26 + 26) % 26 + base);
+    });
+    const b64DecodeSafe = (s) => {
+      let clean = s.trim().replace(/-/g, '+').replace(/_/g, '/');
+      while (clean.length % 4 !== 0) clean += '=';
+      return atob(clean);
+    };
+    const hexToAscii = (s) => {
+      const clean = s.replace(/[^0-9a-fA-F]/g, '');
+      if (!clean || clean.length % 2 !== 0) throw new Error('Enter an even number of hex characters.');
+      let out = '';
+      for (let i = 0; i < clean.length; i += 2) out += String.fromCharCode(parseInt(clean.substr(i, 2), 16));
+      return out;
+    };
+    const asciiToHex = (s) => Array.from(s).map((c) => c.charCodeAt(0).toString(16).padStart(2, '0')).join(' ');
+    const digitMirror = (s) => s.replace(/[0-9]/g, (d) => String(9 - Number(d)));
+    const fmtTime = (sec) => {
+      const s = Math.max(0, Math.floor(sec));
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+    };
+    const escHtml = (s) => String(s).replace(/[&<>"']/g, (m) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+
+    // =========================================================================
+    //  GAME DATA — 5 STAGES × 2 FLAGS = 10 VERIFIED CTF FLAGS + EXIT BOMB
+    // =========================================================================
+    const TOTAL_SECONDS = 45 * 60; // 45:00
+    const STORAGE_KEY = 'cyber_escape_locked_in_v1';
+    const BOARD_KEY = 'cyber_escape_leaderboard_v1';
+
+    const STAGES = [
+      {
+        id: 1,
+        name: 'Maya',
+        initial: 'M',
+        color: '#22d3ee',
+        topic: 'Web Recon & HTTP Headers',
+        doorType: 'ODD DOOR',
+        hint: '"Crawlers obey what hides at the root, and servers whisper extra secrets inside their headers."',
+        mission: 'Inspect the web server files and HTTP response headers to uncover both flags. Watch out for URL encoding and Hex!',
+        prompt: 'agent@maya-box:~$',
+        quickCmds: ['ls', 'cat robots.txt', 'curl -I http://corp.local/login'],
+        flags: [
+          { id: '1A', label: 'Flag 1A (robots.txt)', answer: 'FLAG{ROBOT_PATH_3}', desc: 'Find & URL-decode the dev note inside robots.txt' },
+          { id: '1B', label: 'Flag 1B (HTTP Header)', answer: 'FLAG{HDR_TRACE_7}', desc: 'Inspect response headers and decode the Hex X- header' }
+        ],
+        progressiveHints: [
+          { tier: 1, cost: 0, text: 'Run `cat robots.txt` and `curl -I http://corp.local/login` in Maya’s terminal.' },
+          { tier: 2, cost: 30, text: 'In robots.txt, %7B = { and %7D = }. In curl -I, copy the X-Backup-Token hex bytes into the Decoder Toolkit → Hex ↔ ASCII.' },
+          { tier: 3, cost: 60, text: 'Flag 1A: FLAG{ROBOT_PATH_3} | Flag 1B: FLAG{HDR_TRACE_7}' }
+        ],
+        runCmd(raw) {
+          const cmd = raw.trim();
+          const low = cmd.toLowerCase();
+          if (low === 'help') return { text: 'Available commands: ls, ls -la, cat robots.txt, cat readme.txt, curl -I http://corp.local/login, clear' };
+          if (low === 'ls' || low === 'ls -la' || low === 'ls -al') return { text: 'readme.txt   robots.txt' };
+          if (low === 'cat readme.txt') return { text: 'Target: http://corp.local/login\nNote: Web crawlers always check /robots.txt first. Use `curl -I` to view headers.' };
+          if (low === 'cat robots.txt') {
+            return {
+              text:
+`User-agent: *
+Disallow: /secret_room/
+Disallow: /admin_old/
+# fake_note: flag{nice_try_decoy}
+# dev_note: FLAG%7BROBOT_PATH_3%7D`
+            };
+          }
+          if (low.startsWith('curl') && low.includes('-i')) {
+            return {
+              text:
+`HTTP/1.1 200 OK
+Date: Sat, 27 Dec 2026 09:00:12 GMT
+Server: nginx/1.18.0
+Content-Type: text/html; charset=UTF-8
+X-Frame-Options: DENY
+X-Backup-Token: 46 4c 41 47 7b 48 44 52 5f 54 52 41 43 45 5f 37 7d
+Connection: keep-alive`
+            };
+          }
+          if (low.startsWith('curl')) return { cls: 'warn', text: 'Tip: Add `-I` to fetch HTTP response headers only: curl -I http://corp.local/login' };
+          return { cls: 'err', text: `Command not found or unavailable here: ${cmd}\nType "help" to list valid commands.` };
+        }
+      },
+      {
+        id: 2,
+        name: 'Priya',
+        initial: 'P',
+        color: '#a78bfa',
+        topic: 'Linux CLI & File Inspection',
+        doorType: 'even door',
+        hint: '"A plain `ls` hides what begins with a dot, and noisy binaries hide readable text from lazy eyes."',
+        mission: 'Reveal hidden dotfiles and extract printable strings from the captured binary dump. Ignore lowercase decoys.',
+        prompt: 'agent@priya-box:~$',
+        quickCmds: ['ls', 'ls -la', 'cat .whisper', 'strings evidence.bin | grep FLAG'],
+        flags: [
+          { id: '2A', label: 'Flag 2A (Hidden Dotfile)', answer: 'FLAG{DOTFILE_4}', desc: 'List hidden files with ls -la and read the dotfile' },
+          { id: '2B', label: 'Flag 2B (Binary Strings)', answer: 'FLAG{STRINGS_9}', desc: 'Use strings + grep to extract the uppercase FLAG from evidence.bin' }
+        ],
+        progressiveHints: [
+          { tier: 1, cost: 0, text: 'Run `ls -la` to spot a file starting with a dot (.), then `cat` it.' },
+          { tier: 2, cost: 30, text: 'Run `strings evidence.bin | grep FLAG` (case-sensitive!) so the lowercase honey-token doesn’t fool you.' },
+          { tier: 3, cost: 60, text: 'Flag 2A: FLAG{DOTFILE_4} | Flag 2B: FLAG{STRINGS_9}' }
+        ],
+        runCmd(raw) {
+          const cmd = raw.trim();
+          const low = cmd.toLowerCase();
+          if (low === 'help') return { text: 'Available commands: ls, ls -la, cat notes.txt, cat .whisper, strings evidence.bin, strings evidence.bin | grep FLAG, grep -i flag evidence.bin, clear' };
+          if (low === 'ls') return { text: 'evidence.bin   notes.txt' };
+          if (low === 'ls -la' || low === 'ls -al' || low === 'ls -a') {
+            return {
+              text:
+`drwxr-xr-x 2 priya staff  4096 Dec 27 09:05 .
+drwxr-xr-x 5 root  root   4096 Dec 27 08:50 ..
+-rw------- 1 priya staff    42 Dec 27 09:02 .whisper
+-rw-r--r-- 1 priya staff  8192 Dec 27 09:04 evidence.bin
+-rw-r--r-- 1 priya staff   112 Dec 27 09:01 notes.txt`
+            };
+          }
+          if (low === 'cat notes.txt') return { text: 'Everything important stays out of sight.\nRemember: uppercase FLAG{...} is real. Lowercase is a honey-token trap.' };
+          if (low === 'cat .whisper') return { cls: 'ok', text: 'priya_whisper >> FLAG{DOTFILE_4}' };
+          if (low === 'strings evidence.bin | grep flag') {
+            if (cmd.includes('FLAG')) return { cls: 'ok', text: 'FLAG{STRINGS_9}' };
+            return { cls: 'warn', text: 'flag{nice_try_lowercase}\n(Try uppercase grep: strings evidence.bin | grep FLAG)' };
+          }
+          if (low === 'strings evidence.bin | grep -i flag' || low === 'grep -i flag evidence.bin') {
+            return { cls: 'warn', text: 'flag{nice_try_lowercase}\nFLAG{STRINGS_9}' };
+          }
+          if (low === 'strings evidence.bin') {
+            return {
+              text:
+`/lib64/ld-linux-x86-64.so.2
+__libc_start_main
+GLIBC_2.2.5
+x9s8d7f6_noise_chunk_01
+debug_tag=flag{nice_try_lowercase}
+random_padding_aaaaBBBBcccc
+::RECOVERY_KEY::FLAG{STRINGS_9}::
+end_of_dump_99381`
+            };
+          }
+          if (low === 'cat evidence.bin') return { cls: 'warn', text: 'ELF    ?binary garbage (Use `strings evidence.bin` instead!)' };
+          return { cls: 'err', text: `Command not found or unavailable here: ${cmd}\nType "help" to list valid commands.` };
+        }
+      },
+      {
+        id: 3,
+        name: 'Ananya',
+        initial: 'A',
+        color: '#f59e0b',
+        topic: 'Layered Encoding & Unix Pipes',
+        doorType: 'ODD DOOR',
+        hint: '"Raw bytes speak in pairs of hex. When `=` or padding looks backwards, flip the mirror before you decode."',
+        mission: 'Decode a raw Hex dump and reverse a mirrored Base64 string using terminal pipes or the Decoder Toolkit.',
+        prompt: 'agent@ananya-box:~$',
+        quickCmds: ['ls', 'cat hex_note.txt', 'cat mirror_note.txt', 'cat mirror_note.txt | rev | base64 -d'],
+        flags: [
+          { id: '3A', label: 'Flag 3A (Hex Dump)', answer: 'FLAG{HEX_KEY_2}', desc: 'Convert hex_note.txt from Hex to ASCII' },
+          { id: '3B', label: 'Flag 3B (Reversed Base64)', answer: 'FLAG{REV_B64_8}', desc: 'Reverse mirror_note.txt FIRST, then Base64-decode it' }
+        ],
+        progressiveHints: [
+          { tier: 1, cost: 0, text: 'Run `cat hex_note.txt` and `cat mirror_note.txt`. Notice `46 4c 41 47` in Hex!' },
+          { tier: 2, cost: 30, text: 'Pipe `mirror_note.txt` through `rev` then `base64 -d`, OR paste `9hzX0YjQfZVRSt3RBxkR` into Toolkit → Reverse → copy result → Base64 Decode.' },
+          { tier: 3, cost: 60, text: 'Flag 3A: FLAG{HEX_KEY_2} | Flag 3B: FLAG{REV_B64_8}' }
+        ],
+        runCmd(raw) {
+          const cmd = raw.trim();
+          const low = cmd.toLowerCase();
+          if (low === 'help') return { text: 'Available commands: ls, cat hex_note.txt, cat hex_note.txt | xxd -r -p, cat mirror_note.txt, cat mirror_note.txt | rev, cat mirror_note.txt | rev | base64 -d, cat mirror_note.txt | base64 -d, clear' };
+          if (low === 'ls' || low === 'ls -la') return { text: 'hex_note.txt   mirror_note.txt' };
+          if (low === 'cat hex_note.txt') return { text: '46 4c 41 47 7b 48 45 58 5f 4b 45 59 5f 32 7d' };
+          if (low.includes('hex_note.txt') && low.includes('xxd')) return { cls: 'ok', text: 'FLAG{HEX_KEY_2}' };
+          if (low === 'cat mirror_note.txt') return { text: '9hzX0YjQfZVRSt3RBxkR' };
+          if (low.includes('mirror_note.txt') && low.includes('rev') && low.includes('base64')) {
+            return { cls: 'ok', text: 'FLAG{REV_B64_8}' };
+          }
+          if (low.includes('mirror_note.txt') && low.includes('rev')) {
+            return { cls: 'warn', text: 'RkxBR3tSRVZfQjY0Xzh9\n(Now pipe that into `base64 -d`!)' };
+          }
+          if (low.includes('mirror_note.txt') && low.includes('base64')) {
+            return { cls: 'err', text: 'base64: invalid input — looks garbled! Try reversing it first with `rev`.' };
+          }
+          return { cls: 'err', text: `Command not found or unavailable here: ${cmd}\nType "help" to list valid commands.` };
+        }
+      },
+      {
+        id: 4,
+        name: 'Zoya',
+        initial: 'Z',
+        color: '#10b981',
+        topic: 'JWT, Password Cracking & EXIF',
+        doorType: 'even door',
+        hint: '"A token split by two dots is readable inside. Crack the leaked MD5 hash from her clue words to open the locked image metadata."',
+        mission: 'Inspect the JWT payload for Flag 4A. Then crack the offline MD5 hash using `hashcat` or `john` against `clues.txt`, unlock `vault.zip`, and ROT13-decode the image EXIF comment!',
+        prompt: 'agent@zoya-box:~$',
+        quickCmds: ['ls -la', 'cat token.jwt', 'cat leaked.hash', 'cat clues.txt', 'hashcat -m 0 -a 0 leaked.hash clues.txt'],
+        flags: [
+          { id: '4A', label: 'Flag 4A (JWT Payload)', answer: 'FLAG{JWT_READ_6}', desc: 'Base64URL-decode the middle section of token.jwt' },
+          { id: '4B', label: 'Flag 4B (Cracked Vault + EXIF ROT13)', answer: 'FLAG{EXIF_TAG_1}', desc: 'Crack leaked.hash → unlock vault.zip → exiftool badge.png → ROT13' }
+        ],
+        progressiveHints: [
+          { tier: 1, cost: 0, text: 'Copy the MIDDLE part of token.jwt (between the two dots) into Toolkit → Base64URL Decode. For 4B, run `hashcat -m 0 -a 0 leaked.hash clues.txt`.' },
+          { tier: 2, cost: 30, text: 'Once you crack `maya443!`, run `unzip -P maya443! vault.zip` then `exiftool badge.png`. Decode `SYNT{RKVS_GNT_1}` with ROT13.' },
+          { tier: 3, cost: 60, text: 'Password: maya443! | Flag 4A: FLAG{JWT_READ_6} | Flag 4B: FLAG{EXIF_TAG_1}' }
+        ],
+        runCmd(raw, state) {
+          const cmd = raw.trim();
+          const low = cmd.toLowerCase();
+          if (low === 'help') {
+            return { text: 'Available commands: ls, ls -la, cat token.jwt, cat leaked.hash, cat clues.txt, hashcat -m 0 -a 0 leaked.hash clues.txt, john --format=raw-md5 --wordlist=clues.txt leaked.hash, echo -n <word> | md5sum, unzip -P <pass> vault.zip, exiftool badge.png, clear' };
+          }
+          if (low === 'ls' || low === 'ls -la' || low === 'ls -al') {
+            return { text: 'clues.txt   leaked.hash   token.jwt   vault.zip' + (state.vaultUnlocked ? '   badge.png [UNLOCKED]' : '') };
+          }
+          if (low === 'cat token.jwt') {
+            return { text: 'eyJhbGciOiJub25lIiwidHlwIjoiSldUIn0.eyJ1c2VyIjoiZ3Vlc3QiLCJyb2xlIjoidmlld2VyIiwiZmxhZyI6IkZMQUd7SldUX1JFQURfNn0ifQ.' };
+          }
+          if (low === 'cat leaked.hash') return { text: '2cc383d786abcd4e2664416370a97dee   (32 hex chars -> MD5)' };
+          if (low === 'cat clues.txt') {
+            return {
+              text:
+`# Pattern hint: <girlname><safe_https_port>!
+maya80!
+priya22!
+maya443!
+nisha4444!
+zoya23!
+ananya8080!`
+            };
+          }
+          if ((low.startsWith('hashcat') || low.startsWith('john')) && low.includes('leaked.hash') && low.includes('clues.txt')) {
+            return {
+              cls: 'ok',
+              text: low.startsWith('hashcat')
+                ? `hashcat (v6.2.6) starting in dictionary mode (-m 0 MD5)...\n2cc383d786abcd4e2664416370a97dee:maya443!\nStatus...........: Cracked\nNext: run \`unzip -P maya443! vault.zip\``
+                : `Loaded 1 password hash (Raw-MD5)\nmaya443!         (?)\n1g 0:00:00:00 DONE — Session completed.\nNext: run \`unzip -P maya443! vault.zip\``
+            };
+          }
+          if (low.includes('md5sum') && low.startsWith('echo')) {
+            const m = cmd.match(/echo\s+(?:-n\s+)?["']?([^"'|]+)["']?\s*\|\s*md5sum/i);
+            if (m) {
+              const word = m[1].trim();
+              const h = md5(word);
+              const match = h === '2cc383d786abcd4e2664416370a97dee';
+              return { cls: match ? 'ok' : '', text: `${h}  -${match ? '  <-- MATCH! Password cracked!' : ''}` };
+            }
+          }
+          if (low.startsWith('unzip') && low.includes('vault.zip')) {
+            if (cmd.includes('maya443!')) {
+              state.vaultUnlocked = true;
+              saveState();
+              return { cls: 'ok', text: 'Archive: vault.zip\n  extracting: badge.png\nSuccess! Now run `exiftool badge.png`.' };
+            }
+            return { cls: 'err', text: 'error: incorrect password for vault.zip. Crack `leaked.hash` first!' };
+          }
+          if (low === 'exiftool badge.png') {
+            if (!state.vaultUnlocked) {
+              return { cls: 'warn', text: 'badge.png not found! Extract it from vault.zip using `unzip -P <password> vault.zip`.' };
+            }
+            return {
+              text:
+`ExifTool Version : 12.70
+File Name        : badge.png
+File Type        : PNG
+Author           : zoya_lab
+Comment          : SYNT{RKVS_GNT_1}
+Warning          : Looks shifted by 13 letters (ROT13).`
+            };
+          }
+          return { cls: 'err', text: `Command not found or unavailable here: ${cmd}\nType "help" to list valid commands.` };
+        }
+      },
+      {
+        id: 5,
+        name: 'Nisha',
+        initial: 'N',
+        color: '#f472b6',
+        topic: 'Network Ports, Logs & DNS TXT',
+        doorType: 'ODD DOOR',
+        hint: '"Normal services stay on standard ports—listen for the rogue door, and ask DNS what hidden text it stores."',
+        mission: 'Spot the suspicious listener port in `ss -tulnp`, read its log, and query the hidden DNS TXT record.',
+        prompt: 'agent@nisha-box:~$',
+        quickCmds: ['ls', 'ss -tulnp', 'cat auth.log', 'cat pid_4444.log', 'dig TXT signal.corp.local'],
+        flags: [
+          { id: '5A', label: 'Flag 5A (Rogue Port Log)', answer: 'FLAG{PORT_4444_5}', desc: 'Identify the non-standard listener port and read its log' },
+          { id: '5B', label: 'Flag 5B (DNS TXT Record)', answer: 'FLAG{DNS_TXT_0}', desc: 'Query dig TXT signal.corp.local and Base64-decode it' }
+        ],
+        progressiveHints: [
+          { tier: 1, cost: 0, text: 'Run `ss -tulnp` to spot which port is NOT standard (22=SSH, 80=HTTP, 443=HTTPS). Then `cat pid_4444.log`.' },
+          { tier: 2, cost: 30, text: 'Run `dig TXT signal.corp.local`, copy `RkxBR3tETlNfVFhUXzB9` into Toolkit → Base64 Decode.' },
+          { tier: 3, cost: 60, text: 'Flag 5A: FLAG{PORT_4444_5} | Flag 5B: FLAG{DNS_TXT_0}' }
+        ],
+        runCmd(raw) {
+          const cmd = raw.trim();
+          const low = cmd.toLowerCase();
+          if (low === 'help') return { text: 'Available commands: ls, ss -tulnp, cat auth.log, grep Failed auth.log, cat pid_4444.log, dig TXT signal.corp.local, clear' };
+          if (low === 'ls' || low === 'ls -la') return { text: 'auth.log   pid_4444.log' };
+          if (low === 'ss -tulnp' || low === 'netstat -tulnp') {
+            return {
+              text:
+`Netid  State   Local Address:Port   Process
+tcp    LISTEN  0.0.0.0:22           users:(("sshd",pid=412))
+tcp    LISTEN  0.0.0.0:80           users:(("nginx",pid=618))
+tcp    LISTEN  0.0.0.0:443          users:(("nginx",pid=619))
+tcp    LISTEN  0.0.0.0:4444         users:(("nc_rogue",pid=4444))  <-- SUSPICIOUS`
+            };
+          }
+          if (low === 'cat auth.log') {
+            return {
+              text:
+`09:12:04 sshd[412]: Accepted password for maya from 10.0.0.14 port 50112
+09:18:22 sshd[412]: Accepted password for zoya from 10.0.0.21 port 50241
+00:13:01 sshd[412]: Failed password for ghost from 192.168.99.5 port 4444
+00:13:05 sshd[412]: Failed password for ghost from 192.168.99.5 port 4444
+00:13:09 sshd[412]: Accepted password for ghost from 192.168.99.5 port 4444`
+            };
+          }
+          if (low.includes('grep') && low.includes('auth.log')) {
+            return { cls: 'warn', text: `00:13:01 sshd[412]: Failed password for ghost from 192.168.99.5 port 4444\n00:13:05 sshd[412]: Failed password for ghost from 192.168.99.5 port 4444` };
+          }
+          if (low === 'cat pid_4444.log') {
+            return { cls: 'ok', text: '[ALERT] Reverse listener active on port 4444.\n[TOKEN] FLAG{PORT_4444_5}\n[HINT] Check DNS TXT for signal.corp.local' };
+          }
+          if (low.includes('dig') && low.includes('signal.corp.local')) {
+            return {
+              text:
+`;; ANSWER SECTION:
+signal.corp.local.   300   IN   TXT   "RkxBR3tETlNfVFhUXzB9"`
+            };
+          }
+          return { cls: 'err', text: `Command not found or unavailable here: ${cmd}\nType "help" to list valid commands.` };
+        }
+      }
+    ];
+
+    const EXIT_HINTS = [
+      { tier: 1, cost: 0, text: 'Re-read the Opening Letter (`✉ Letter` button). Ignore the flashing red decoy `4961` and port `4444`.' },
+      { tier: 2, cost: 45, text: 'Odd doors = Stage 1, Stage 3, Stage 5. First flag last digits: 1A=`3`, 3A=`2`, 5A=`5`. Combine `325`, apply `rev` (→`523`), then replace each digit `d` with `9 − d`.' },
+      { tier: 3, cost: 90, text: 'Keypad Code: `476` | Encrypted HTTPS Wire: `Blue (443)`.' }
+    ];
+
+    // =========================================================================
+    //  STATE MANAGEMENT
+    // =========================================================================
+    let state = null;
+    let timerInterval = null;
+    let activeTool = 'b64';
+
+    function defaultState(teamName, playerCount, roster) {
+      return {
+        started: true,
+        teamName: teamName || 'Anonymous Team',
+        playerCount: Math.max(1, Number(playerCount) || 1),
+        roster: roster || '',
+        endTime: Date.now() + TOTAL_SECONDS * 1000,
+        startTime: Date.now(),
+        penaltySec: 0,
+        activeView: 1, // 1..5 or 'exit'
+        flags: {}, // { '1A': true, ... }
+        hintsUsed: {}, // { '1': [1,2], 'exit': [1] }
+        logs: { 1: [], 2: [], 3: [], 4: [], 5: [] },
+        vaultUnlocked: false,
+        keypadInput: '',
+        keypadSolved: false,
+        wiresCut: {},
+        wrongAttempts: 0,
+        status: 'playing', // 'playing' | 'won' | 'lost'
+        finishSecLeft: null
+      };
+    }
+
+    function saveState() {
+      if (state) localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return null;
+        return JSON.parse(raw);
+      } catch {
+        return null;
+      }
+    }
+
+    function getSecondsLeft() {
+      if (!state) return TOTAL_SECONDS;
+      if (state.status !== 'playing' && state.finishSecLeft !== null) return state.finishSecLeft;
+      return Math.max(0, Math.ceil((state.endTime - Date.now()) / 1000));
+    }
+
+    function applyPenalty(sec) {
+      state.endTime -= sec * 1000;
+      state.penaltySec += sec;
+      saveState();
+      updateTimerUI();
+    }
+
+    function countSolvedFlags() {
+      return Object.keys(state.flags).filter((k) => state.flags[k]).length;
+    }
+
+    function countTotalHints() {
+      return Object.values(state.hintsUsed).reduce((acc, arr) => acc + arr.length, 0);
+    }
+
+    // =========================================================================
+    //  SCOREBOARD
+    // =========================================================================
+    function getBoard() {
+      try { return JSON.parse(localStorage.getItem(BOARD_KEY)) || []; } catch { return []; }
+    }
+    function recordResult(status) {
+      const board = getBoard();
+      const left = state.finishSecLeft ?? 0;
+      const used = Math.max(0, TOTAL_SECONDS - left);
+      board.unshift({
+        team: state.teamName,
+        players: state.playerCount,
+        status,
+        flags: countSolvedFlags(),
+        hints: countTotalHints(),
+        penalties: state.penaltySec,
+        timeLeft: fmtTime(left),
+        timeUsed: fmtTime(used),
+        date: new Date().toLocaleString()
+      });
+      localStorage.setItem(BOARD_KEY, JSON.stringify(board.slice(0, 50)));
+    }
+    function renderBoard() {
+      const board = getBoard();
+      const el = document.getElementById('boardContainer');
+      if (!board.length) {
+        el.innerHTML = '<p style="color:var(--muted); font-size:0.88rem;">No completed games recorded on this device yet.</p>';
+        return;
+      }
+      el.innerHTML = `
+        <table class="leaderboard-table">
+          <thead>
+            <tr>
+              <th>Team</th><th>Players</th><th>Result</th><th>Flags</th><th>Time Left</th><th>Hints</th><th>Penalties</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${board.map((r) => `
+              <tr>
+                <td><strong>${escHtml(r.team)}</strong></td>
+                <td>${r.players}</td>
+                <td style="color:${r.status === 'DEFUSED' ? 'var(--green)' : 'var(--red)'}; font-weight:700;">${r.status}</td>
+                <td class="mono">${r.flags}/10</td>
+                <td class="mono">${r.timeLeft}</td>
+                <td class="mono">${r.hints}</td>
+                <td class="mono">-${r.penalties}s</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      `;
+    }
+
+    // =========================================================================
+    //  TIMER LOOP
+    // =========================================================================
+    function startTimer() {
+      stopTimer();
+      updateTimerUI();
+      timerInterval = setInterval(() => {
+        if (!state || state.status !== 'playing') { stopTimer(); return; }
+        const left = getSecondsLeft();
+        updateTimerUI();
+        if (left <= 0) {
+          state.status = 'lost';
+          state.finishSecLeft = 0;
+          saveState();
+          recordResult('DETONATED');
+          stopTimer();
+          renderMain();
+        }
+      }, 1000);
+    }
+
+    function stopTimer() {
+      if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+    }
+
+    function updateTimerUI() {
+      const pill = document.getElementById('topTimerPill');
+      if (!pill || !state) return;
+      const left = getSecondsLeft();
+      pill.textContent = fmtTime(left);
+      pill.classList.remove('warn', 'danger');
+      if (left <= 300) pill.classList.add('danger');
+      else if (left <= 900) pill.classList.add('warn');
+      const bombClock = document.getElementById('bombClock');
+      if (bombClock) bombClock.textContent = fmtTime(left);
+    }
+
+    // =========================================================================
+    //  RENDER SIDEBAR & MAIN CONTENT
+    // =========================================================================
+    function renderTopBar() {
+      document.getElementById('topTeamLabel').textContent =
+        `Team: ${state.teamName} (${state.playerCount} ${state.playerCount === 1 ? 'player' : 'players'})`;
+      document.getElementById('topFlagsPill').textContent = `FLAGS: ${countSolvedFlags()} / 10`;
+      updateTimerUI();
+    }
+
+    function renderSidebar() {
+      const solved = countSolvedFlags();
+      const exitUnlocked = solved >= 10;
+      const sb = document.getElementById('sidebarNav');
+      let html = '<div class="nav-label">5 Stages • 10 Flags</div>';
+      for (const s of STAGES) {
+        const doneCount = s.flags.filter((f) => state.flags[f.id]).length;
+        const active = state.activeView === s.id ? 'active' : '';
+        html += `
+          <button class="nav-item ${active}" data-view="${s.id}">
+            <div>
+              <span class="nav-title">${s.id}. ${s.name}</span>
+              <span class="nav-sub">${s.topic}</span>
+            </div>
+            <span class="nav-status ${doneCount === 2 ? 'done' : ''}">${doneCount}/2</span>
+          </button>
+        `;
+      }
+      html += '<div class="nav-label">Finale</div>';
+      html += `
+        <button class="nav-item exit-item ${exitUnlocked ? 'unlocked' : ''} ${state.activeView === 'exit' ? 'active' : ''}" data-view="exit">
+          <div>
+            <span class="nav-title">💣 Exit Room</span>
+            <span class="nav-sub">${exitUnlocked ? 'Bomb armed — defuse!' : 'Requires 10/10 flags'}</span>
+          </div>
+          <span class="nav-status ${exitUnlocked ? (state.status === 'won' ? 'done' : '') : 'lock'}">
+            ${state.status === 'won' ? 'SAFE' : exitUnlocked ? 'OPEN' : 'LOCK'}
+          </span>
+        </button>
+      `;
+      sb.innerHTML = html;
+
+      sb.querySelectorAll('.nav-item').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const v = btn.dataset.view;
+          state.activeView = v === 'exit' ? 'exit' : Number(v);
+          saveState();
+          renderSidebar();
+          renderMain();
+        });
+      });
+    }
+
+    function renderMain() {
+      renderTopBar();
+      renderSidebar();
+      const el = document.getElementById('mainContent');
+
+      if (state.status === 'won') {
+        el.innerHTML = renderEndScreen(true);
+        bindEndScreen();
+        return;
+      }
+      if (state.status === 'lost') {
+        el.innerHTML = renderEndScreen(false);
+        bindEndScreen();
+        return;
+      }
+      if (state.activeView === 'exit') {
+        el.innerHTML = renderExitRoom();
+        bindExitRoom();
+        return;
+      }
+      const stage = STAGES.find((s) => s.id === state.activeView) || STAGES[0];
+      el.innerHTML = renderStage(stage);
+      bindStage(stage);
+    }
+
+    function renderStage(s) {
+      const logs = state.logs[s.id] || [];
+      const usedHints = state.hintsUsed[String(s.id)] || [];
+      const logHtml = logs.length
+        ? logs.map((entry) =>
+            `<div class="term-entry-cmd">${escHtml(s.prompt)} ${escHtml(entry.cmd)}</div>` +
+            `<div class="term-entry-res ${entry.cls ? 'term-entry-' + entry.cls : ''}">${escHtml(entry.text)}</div>`
+          ).join('')
+        : `<div class="term-entry-res" style="color:var(--muted);">Connected to ${s.name.toLowerCase()}-box. Type <span style="color:var(--cyan);">help</span> or click a quick command chip below.</div>`;
+
+      return `
+        <div class="panel">
+          <div class="panel-header">
+            <div class="stage-title-row">
+              <div class="avatar" style="background:${s.color};">${s.initial}</div>
+              <div>
+                <h2 style="font-size:1.25rem;">Stage ${s.id}: ${s.name}</h2>
+                <div style="font-size:0.83rem; color:var(--muted);">
+                  ${s.topic} • <span class="mono" style="color:${s.doorType.includes('ODD') ? 'var(--cyan)' : 'var(--muted)'};">${s.doorType}</span>
+                </div>
+              </div>
+            </div>
+            <button class="btn btn-sm btn-amber" onclick="openToolkit()">🧰 Open Decoder</button>
+          </div>
+
+          <div class="hint-quote">
+            <strong>${s.name}'s Hint</strong>
+            ${escHtml(s.hint)}
+          </div>
+          <p style="font-size:0.9rem; color:var(--muted); margin-bottom:0.85rem;">${escHtml(s.mission)}</p>
+
+          <div class="quick-cmds">
+            ${s.quickCmds.map((c) => `<button class="chip" data-qcmd="${escHtml(c)}">${escHtml(c)}</button>`).join('')}
+          </div>
+
+          <div class="terminal-wrap">
+            <div class="terminal-bar">
+              <div class="term-dots">
+                <span style="background:#ef4444;"></span>
+                <span style="background:#f59e0b;"></span>
+                <span style="background:#10b981;"></span>
+                <span style="margin-left:6px;">bash — ${s.name.toLowerCase()}-box</span>
+              </div>
+              <button class="btn btn-sm" id="clearTermBtn" style="padding:0.15rem 0.5rem; font-size:0.72rem;">clear</button>
+            </div>
+            <div class="term-output" id="termOutput">${logHtml}</div>
+            <form class="term-input-row" id="termForm">
+              <span class="term-prompt">${s.prompt}</span>
+              <input class="term-input" id="termInput" type="text" autocomplete="off" placeholder="Enter Linux command (try 'help')..." />
+              <button type="submit" class="btn btn-sm">Run</button>
+            </form>
+          </div>
+
+          <div class="flags-grid">
+            ${s.flags.map((f) => {
+              const solved = !!state.flags[f.id];
+              return `
+                <div class="flag-card ${solved ? 'solved' : ''}">
+                  <div class="flag-card-head">
+                    <h4>${escHtml(f.label)}</h4>
+                    <span class="nav-status ${solved ? 'done' : ''}">${solved ? 'CAPTURED' : 'LOCKED'}</span>
+                  </div>
+                  <p>${escHtml(f.desc)}</p>
+                  <div class="flag-input-row">
+                    <input type="text" id="flagInput_${f.id}" placeholder="FLAG{...}" value="${solved ? f.answer : ''}" ${solved ? 'disabled' : ''} />
+                    <button class="btn btn-sm ${solved ? '' : 'btn-primary'}" data-submit-flag="${f.id}" ${solved ? 'disabled' : ''}>
+                      ${solved ? '✓' : 'Submit'}
+                    </button>
+                  </div>
+                  <div class="feedback ${solved ? 'ok' : ''}" id="flagFeedback_${f.id}">
+                    ${solved ? '✓ Flag verified and stored!' : ''}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          <div style="margin-top:1rem; padding-top:0.85rem; border-top:1px solid var(--border);">
+            <div style="font-size:0.8rem; color:var(--muted); margin-bottom:0.35rem;">Need help on Stage ${s.id}? Progressive Hints:</div>
+            <div class="hints-row">
+              ${s.progressiveHints.map((h) => {
+                const open = usedHints.includes(h.tier);
+                return `<button class="btn btn-sm ${open ? 'btn-amber' : ''}" data-hint-stage="${s.id}" data-hint-tier="${h.tier}" data-hint-cost="${h.cost}">
+                  ${open ? `✓ Hint ${h.tier}` : `Hint ${h.tier} ${h.cost ? `(-${h.cost}s)` : '(Free)'}`}
+                </button>`;
+              }).join('')}
+            </div>
+            ${s.progressiveHints.filter((h) => usedHints.includes(h.tier)).map((h) =>
+              `<div class="hint-box"><strong>Hint ${h.tier}:</strong> ${escHtml(h.text)}</div>`
+            ).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function bindStage(s) {
+      const form = document.getElementById('termForm');
+      const input = document.getElementById('termInput');
+      const output = document.getElementById('termOutput');
+      output.scrollTop = output.scrollHeight;
+
+      const execute = (cmdRaw) => {
+        const cmd = cmdRaw.trim();
+        if (!cmd) return;
+        if (cmd.toLowerCase() === 'clear') {
+          state.logs[s.id] = [];
+          saveState();
+          renderMain();
+          return;
+        }
+        const res = s.runCmd(cmd, state);
+        state.logs[s.id].push({ cmd, text: res.text, cls: res.cls || '' });
+        saveState();
+        renderMain();
+        const newInput = document.getElementById('termInput');
+        if (newInput) newInput.focus();
+      };
+
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        execute(input.value);
+      });
+      document.getElementById('clearTermBtn').addEventListener('click', () => execute('clear'));
+      document.querySelectorAll('[data-qcmd]').forEach((btn) => {
+        btn.addEventListener('click', () => execute(btn.dataset.qcmd));
+      });
+
+      document.querySelectorAll('[data-submit-flag]').forEach((btn) => {
+        const fid = btn.dataset.submitFlag;
+        const inp = document.getElementById(`flagInput_${fid}`);
+        const fb = document.getElementById(`flagFeedback_${fid}`);
+        const check = () => {
+          const fObj = s.flags.find((x) => x.id === fid);
+          const val = inp.value.trim().toUpperCase();
+          if (!val) { fb.className = 'feedback warn'; fb.textContent = 'Enter a flag first.'; return; }
+          if (val === fObj.answer.toUpperCase()) {
+            state.flags[fid] = true;
+            saveState();
+            if (countSolvedFlags() === 10) {
+              alert('ALL 10 FLAGS CAPTURED! The Exit Room is now UNLOCKED — head there immediately to defuse the bomb!');
+              state.activeView = 'exit';
+              saveState();
+            }
+            renderMain();
+          } else {
+            state.wrongAttempts++;
+            saveState();
+            const inner = fObj.answer.slice(5, -1).toUpperCase();
+            if (val === inner) {
+              fb.className = 'feedback warn';
+              fb.textContent = 'Almost! Wrap your answer in FLAG{...} format.';
+            } else if (val.includes('NICE_TRY') || val.includes('DECOY')) {
+              fb.className = 'feedback warn';
+              fb.textContent = 'That is a honey-token decoy! Look for the real uppercase FLAG{...}.';
+            } else {
+              fb.className = 'feedback err';
+              fb.textContent = 'Incorrect flag. Double-check decoding, case, or trailing digit.';
+            }
+          }
+        };
+        btn.addEventListener('click', check);
+        if (inp) inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') check(); });
+      });
+
+      document.querySelectorAll('[data-hint-stage]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const sid = btn.dataset.hintStage;
+          const tier = Number(btn.dataset.hintTier);
+          const cost = Number(btn.dataset.hintCost);
+          state.hintsUsed[sid] = state.hintsUsed[sid] || [];
+          if (!state.hintsUsed[sid].includes(tier)) {
+            if (cost > 0 && !confirm(`Reveal Hint ${tier} for -${cost} seconds penalty?`)) return;
+            state.hintsUsed[sid].push(tier);
+            if (cost > 0) applyPenalty(cost);
+            else saveState();
+            renderMain();
+          }
+        });
+      });
+    }
+
+    function renderExitRoom() {
+      const solved = countSolvedFlags();
+      if (solved < 10) {
+        return `
+          <div class="panel" style="text-align:center; padding:2.5rem 1.5rem;">
+            <h2 style="font-size:1.5rem; margin-bottom:0.5rem;">🔒 Exit Room Sealed</h2>
+            <p style="color:var(--muted); margin-bottom:1.2rem;">
+              You have recovered <strong>${solved} / 10</strong> flags. Collect every remaining flag across Stages 1–5 to breach the Exit Room.
+            </p>
+            <button class="btn btn-primary" id="goBackBtn">Return to Current Stage</button>
+          </div>
+        `;
+      }
+
+      const usedHints = state.hintsUsed['exit'] || [];
+      const allFlagItems = STAGES.flatMap((s) => s.flags.map((f) => ({ id: f.id, stage: s.id, val: f.answer, odd: s.id % 2 === 1 })));
+
+      return `
+        <div class="bomb-shell" id="bombShell">
+          <div class="panel-header">
+            <div>
+              <h2 style="font-size:1.35rem; color:#fca5a5;">💣 EXIT ROOM — FINAL BOMB DEFUSAL</h2>
+              <small style="color:var(--muted);">Enter the 3-digit disarm code, then cut the one true wire.</small>
+            </div>
+            <div class="pill pill-timer ${getSecondsLeft() <= 300 ? 'danger' : 'warn'}" id="bombClock">${fmtTime(getSecondsLeft())}</div>
+          </div>
+
+          <div class="decoy-banner">
+            <strong>⚠ X-EMERGENCY-OVERRIDE: 4961</strong><br/>
+            CRITICAL ALERT: ENTER <strong>4961</strong> OR CUT <strong>RED WIRE (PORT 4444)</strong> IMMEDIATELY!!
+          </div>
+
+          <div class="panel" style="background: #070d19; margin-bottom: 1rem;">
+            <div style="font-size:0.74rem; color:var(--cyan); text-transform:uppercase; letter-spacing:0.1em; margin-bottom:0.35rem;">Engraved Bomb Terminal Plate</div>
+            <pre class="mono" style="font-size:0.86rem; color:#e2e8f0; white-space:pre-wrap;"># Use odd doors' FIRST flags (last digit of each):
+echo "$S1A$S3A$S5A" | rev | tr '0-9' '9876543210'
+
+# Then sever the ONLY wire carrying encrypted web traffic.</pre>
+            <div style="margin-top:0.6rem; display:flex; gap:0.5rem; flex-wrap:wrap;">
+              <button class="btn btn-sm" onclick="document.getElementById('letterModal').classList.remove('hidden')">✉ Re-read Opening Letter</button>
+              <button class="btn btn-sm btn-amber" onclick="openToolkit()">🧰 Open Decoder Toolkit</button>
+            </div>
+
+            <div style="font-size:0.74rem; color:var(--muted); margin-top:0.9rem;">Your 10 Collected Flags Reference:</div>
+            <div class="collected-grid">
+              ${allFlagItems.map((fi) => `
+                <div class="collected-chip ${fi.odd ? 'odd' : ''}">
+                  <strong>${fi.id} (${fi.odd ? 'ODD' : 'even'})</strong>
+                  ${escHtml(fi.val)}
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="bomb-grid">
+            <div class="keypad-panel">
+              <h4 style="margin-bottom:0.6rem;">Step 1: Disarm Keypad</h4>
+              <div class="keypad-screen ${state.keypadSolved ? 'ok' : ''}" id="keypadScreen">
+                ${state.keypadSolved ? '476 ✓' : (state.keypadInput || '---')}
+              </div>
+              <div class="keypad-grid">
+                ${[1,2,3,4,5,6,7,8,9,'CLR',0,'OK'].map((k) =>
+                  `<button class="key-btn" data-key="${k}" ${state.keypadSolved ? 'disabled' : ''}>${k}</button>`
+                ).join('')}
+              </div>
+              <div class="feedback ${state.keypadSolved ? 'ok' : ''}" id="keypadFeedback" style="margin-top:0.65rem; font-size:0.83rem;">
+                ${state.keypadSolved ? '✓ Keypad disarmed! Now proceed to Step 2: cut the correct wire.' : 'Enter the result of the engraved Unix pipeline.'}
+              </div>
+            </div>
+
+            <div class="wires-panel">
+              <h4 style="margin-bottom:0.6rem;">Step 2: Sever 1 Wire ${state.keypadSolved ? '' : '<span style="color:var(--amber);font-size:0.75rem;">(Unlock keypad first)</span>'}</h4>
+              ${[
+                { id: 'red', label: 'RED', port: 'PORT 4444', bg: 'linear-gradient(90deg,#ef4444,#b91c1c)' },
+                { id: 'yellow', label: 'YELLOW', port: 'PORT 23', bg: 'linear-gradient(90deg,#facc15,#ca8a04)' },
+                { id: 'green', label: 'GREEN', port: 'PORT 80', bg: 'linear-gradient(90deg,#22c55e,#15803d)' },
+                { id: 'blue', label: 'BLUE', port: 'PORT 443', bg: 'linear-gradient(90deg,#3b82f6,#1d4ed8)' }
+              ].map((w) => {
+                const cut = !!state.wiresCut[w.id];
+                return `
+                  <div class="wire-item">
+                    <div class="wire-meta"><strong>${w.label}</strong><br/><span style="color:var(--muted);">${w.port}</span></div>
+                    <div class="wire-line ${cut ? 'cut' : ''}" style="background:${w.bg};"></div>
+                    <button class="btn btn-sm ${w.id === 'red' ? 'btn-danger' : ''}" data-wire="${w.id}" ${cut ? 'disabled' : ''}>
+                      ${cut ? 'CUT' : '✂ Cut'}
+                    </button>
+                  </div>
+                `;
+              }).join('')}
+              <div class="feedback" id="wireFeedback" style="margin-top:0.5rem; font-size:0.83rem;"></div>
+            </div>
+          </div>
+
+          <div style="margin-top:1rem; padding-top:0.85rem; border-top:1px solid #3c1f25;">
+            <div class="hints-row">
+              ${EXIT_HINTS.map((h) => {
+                const open = usedHints.includes(h.tier);
+                return `<button class="btn btn-sm ${open ? 'btn-amber' : ''}" data-exit-hint="${h.tier}" data-exit-cost="${h.cost}">
+                  ${open ? `✓ Bomb Hint ${h.tier}` : `Bomb Hint ${h.tier} ${h.cost ? `(-${h.cost}s)` : '(Free)'}`}
+                </button>`;
+              }).join('')}
+            </div>
+            ${EXIT_HINTS.filter((h) => usedHints.includes(h.tier)).map((h) =>
+              `<div class="hint-box"><strong>Bomb Hint ${h.tier}:</strong> ${escHtml(h.text)}</div>`
+            ).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function bindExitRoom() {
+      const backBtn = document.getElementById('goBackBtn');
+      if (backBtn) {
+        backBtn.addEventListener('click', () => {
+          const next = STAGES.find((s) => s.flags.some((f) => !state.flags[f.id]));
+          state.activeView = next ? next.id : 1;
+          saveState();
+          renderMain();
+        });
+        return;
+      }
+
+      const shell = document.getElementById('bombShell');
+      const screen = document.getElementById('keypadScreen');
+      const kfb = document.getElementById('keypadFeedback');
+      const wfb = document.getElementById('wireFeedback');
+
+      const flashShake = () => {
+        shell.classList.remove('shake');
+        void shell.offsetWidth;
+        shell.classList.add('shake');
+      };
+
+      document.querySelectorAll('[data-key]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const k = btn.dataset.key;
+          if (state.keypadSolved) return;
+          if (k === 'CLR') {
+            state.keypadInput = '';
+            screen.textContent = '---';
+            screen.className = 'keypad-screen';
+            kfb.textContent = 'Cleared.';
+            kfb.className = 'feedback';
+            saveState();
+            return;
+          }
+          if (k === 'OK') {
+            const code = state.keypadInput;
+            if (code === '476') {
+              state.keypadSolved = true;
+              saveState();
+              renderMain();
+              return;
+            }
+            state.wrongAttempts++;
+            flashShake();
+            screen.className = 'keypad-screen err';
+            if (code === '4961') {
+              applyPenalty(60);
+              kfb.className = 'feedback err';
+              kfb.textContent = '⚠ -60s PENALTY! Rogue header decoy triggered! "The loudest color lies."';
+            } else if (code === '325') {
+              kfb.className = 'feedback warn';
+              kfb.textContent = 'Raw order detected! Did you trace BOTH pipes (`rev` AND `tr`)?';
+            } else if (code === '523') {
+              kfb.className = 'feedback warn';
+              kfb.textContent = 'Reversed OK! Now apply `tr \'0-9\' \'9876543210\'` (replace each digit d with 9 − d).';
+            } else if (code === '674') {
+              kfb.className = 'feedback warn';
+              kfb.textContent = 'Digits mirrored (9 − d) — don’t forget `rev` to reverse the order!';
+            } else {
+              applyPenalty(15);
+              kfb.className = 'feedback err';
+              kfb.textContent = `-15s penalty! Incorrect code (${code || 'empty'}). Check odd doors' A-flags.`;
+            }
+            state.keypadInput = '';
+            setTimeout(() => {
+              if (!state.keypadSolved && screen) {
+                screen.className = 'keypad-screen';
+                screen.textContent = '---';
+              }
+            }, 900);
+            saveState();
+            return;
+          }
+          if (state.keypadInput.length < 4) {
+            state.keypadInput += k;
+            screen.textContent = state.keypadInput;
+            saveState();
+          }
+        });
+      });
+
+      document.querySelectorAll('[data-wire]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const w = btn.dataset.wire;
+          if (!state.keypadSolved) {
+            flashShake();
+            wfb.className = 'feedback warn';
+            wfb.textContent = 'Disarm the 3-digit keypad (Step 1) before cutting any wire!';
+            return;
+          }
+          state.wiresCut[w] = true;
+          if (w === 'blue') {
+            state.status = 'won';
+            state.finishSecLeft = getSecondsLeft();
+            saveState();
+            stopTimer();
+            recordResult('DEFUSED');
+            renderMain();
+            return;
+          }
+          state.wrongAttempts++;
+          flashShake();
+          if (w === 'red') {
+            applyPenalty(60);
+            wfb.className = 'feedback err';
+            wfb.textContent = '⚡ -60s! Port 4444 was the decoy trap! "The loudest color lies."';
+          } else if (w === 'yellow') {
+            applyPenalty(30);
+            wfb.className = 'feedback err';
+            wfb.textContent = '⚡ -30s! Port 23 is Telnet — unencrypted plaintext!';
+          } else if (w === 'green') {
+            applyPenalty(30);
+            wfb.className = 'feedback err';
+            wfb.textContent = '⚡ -30s! Port 80 is HTTP — unencrypted web traffic!';
+          }
+          saveState();
+          renderMain();
+          const newWfb = document.getElementById('wireFeedback');
+          if (newWfb) {
+            newWfb.className = 'feedback err';
+            newWfb.textContent = w === 'red'
+              ? '⚡ -60s! Port 4444 was the decoy trap!'
+              : w === 'yellow'
+                ? '⚡ -30s! Port 23 (Telnet) is unencrypted!'
+                : '⚡ -30s! Port 80 (HTTP) is unencrypted!';
+          }
+        });
+      });
+
+      document.querySelectorAll('[data-exit-hint]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const tier = Number(btn.dataset.exitHint);
+          const cost = Number(btn.dataset.exitCost);
+          state.hintsUsed['exit'] = state.hintsUsed['exit'] || [];
+          if (!state.hintsUsed['exit'].includes(tier)) {
+            if (cost > 0 && !confirm(`Reveal Bomb Hint ${tier} for -${cost} seconds?`)) return;
+            state.hintsUsed['exit'].push(tier);
+            if (cost > 0) applyPenalty(cost);
+            else saveState();
+            renderMain();
+          }
+        });
+      });
+    }
+
+    function renderEndScreen(won) {
+      const left = state.finishSecLeft ?? 0;
+      const used = Math.max(0, TOTAL_SECONDS - left);
+      const flags = countSolvedFlags();
+      const hints = countTotalHints();
+      const verifyCode = md5(`${state.teamName}|${flags}|${left}|LOCKED_IN`).slice(0, 8).toUpperCase();
+      const summaryText =
+`LOCKED IN — ESCAPE ROOM RESULT
+Team: ${state.teamName} (${state.playerCount} players)${state.roster ? `\nMembers: ${state.roster}` : ''}
+Status: ${won ? 'BOMB DEFUSED — ESCAPED' : 'TIME EXPIRED — DETONATED'}
+Flags: ${flags}/10
+Time Remaining: ${fmtTime(left)} (Elapsed: ${fmtTime(used)})
+Hints Used: ${hints} | Penalties: -${state.penaltySec}s | Wrong Attempts: ${state.wrongAttempts}
+Verify ID: ${verifyCode}`;
+
+      return `
+        <div class="panel" style="border-color:${won ? 'var(--green)' : 'var(--red)'}; text-align:center; padding:2rem 1.5rem;">
+          <div class="badge" style="border-color:${won ? 'var(--green)' : 'var(--red)'}; color:${won ? 'var(--green)' : '#fca5a5'};">
+            ${won ? 'MISSION ACCOMPLISHED' : 'MISSION FAILED'}
+          </div>
+          <h2 style="font-size:2rem; margin-bottom:0.4rem;">
+            ${won ? '🎉 Bomb Defused! Everyone Escaped!' : '💥 Countdown Reached 00:00'}
+          </h2>
+          <p style="color:var(--muted); margin-bottom:1.25rem;">
+            ${won
+              ? 'You traced every token, cracked the vault hash, filtered the odd doors, reversed & mirrored the code to 476, and severed HTTPS wire 443!'
+              : 'The Exit Room bomb detonated before completion. Review the debrief below or start a fresh 45-minute run.'}
+          </p>
+
+          <div class="stats-row" style="max-width:680px; margin:0 auto 1.25rem;">
+            <div class="stat-box"><strong>${flags}/10</strong><span>Flags</span></div>
+            <div class="stat-box"><strong>${fmtTime(left)}</strong><span>Time Left</span></div>
+            <div class="stat-box"><strong>${hints}</strong><span>Hints Used</span></div>
+            <div class="stat-box"><strong>${verifyCode}</strong><span>Verify ID</span></div>
+          </div>
+
+          <div class="field" style="max-width:680px; margin:0 auto 1rem; text-align:left;">
+            <label>Shareable Result Card (Send to Game Host / Facilitator)</label>
+            <textarea id="resultSummaryBox" rows="7" class="mono" readonly>${escHtml(summaryText)}</textarea>
+          </div>
+
+          <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:0.75rem; margin-bottom:1.4rem;">
+            <button class="btn btn-primary" id="copyResultBtn">📋 Copy Result Summary</button>
+            <button class="btn" id="viewBoardEndBtn">🏆 View Local Scoreboard</button>
+            <button class="btn btn-danger" id="playAgainBtn">↻ New Team / Play Again</button>
+          </div>
+
+          <div style="text-align:left; max-width:680px; margin:0 auto; padding-top:1rem; border-top:1px solid var(--border); font-size:0.86rem; color:var(--muted);">
+            <strong style="color:var(--cyan); display:block; margin-bottom:0.4rem;">60-Second Security Debrief (What You Practiced)</strong>
+            <ul style="margin-left:1.2rem; line-height:1.7;">
+              <li><strong>Stage 1 (Maya):</strong> Web recon via <code>robots.txt</code>, URL encoding, and inspecting custom <code>X-</code> HTTP headers.</li>
+              <li><strong>Stage 2 (Priya):</strong> Discovering hidden dotfiles (<code>ls -la</code>) and extracting strings from binaries while ignoring honey-tokens.</li>
+              <li><strong>Stage 3 (Ananya):</strong> Decoding Hex dumps and chaining Unix pipes (<code>rev | base64 -d</code>).</li>
+              <li><strong>Stage 4 (Zoya):</strong> Reading unencrypted JWT payloads, offline MD5 dictionary cracking (<code>hashcat</code>/<code>john</code>), and inspecting EXIF metadata + ROT13.</li>
+              <li><strong>Stage 5 (Nisha):</strong> Auditing open listening ports (<code>ss -tulnp</code>), spotting rogue port <code>4444</code>, and querying DNS TXT records.</li>
+              <li><strong>Exit Room:</strong> Filtering decoys, tracing <code>rev | tr</code> digit transforms (<code>325 → 523 → 476</code>), and choosing encrypted HTTPS (<code>443</code>) over Telnet (<code>23</code>) or HTTP (<code>80</code>).</li>
+            </ul>
+          </div>
+        </div>
+      `;
+    }
+
+    function bindEndScreen() {
+      document.getElementById('copyResultBtn').addEventListener('click', () => {
+        const box = document.getElementById('resultSummaryBox');
+        box.select();
+        navigator.clipboard?.writeText(box.value).catch(() => document.execCommand('copy'));
+        document.getElementById('copyResultBtn').textContent = '✓ Copied!';
+      });
+      document.getElementById('viewBoardEndBtn').addEventListener('click', () => {
+        renderBoard();
+        document.getElementById('boardModal').classList.remove('hidden');
+      });
+      document.getElementById('playAgainBtn').addEventListener('click', resetToLobby);
+    }
+
+    // =========================================================================
+    //  TOOLKIT MODAL LOGIC
+    // =========================================================================
+    function openToolkit() {
+      document.getElementById('toolkitModal').classList.remove('hidden');
+      renderToolkitActions();
+    }
+
+    function renderToolkitActions() {
+      const btns = document.getElementById('toolActionBtns');
+      const caesar = document.getElementById('caesarControls');
+      const md5Note = document.getElementById('md5HintNote');
+      const inp = document.getElementById('toolInput');
+      const out = document.getElementById('toolOutput');
+      caesar.classList.add('hidden');
+      md5Note.classList.add('hidden');
+
+      const setOut = (fn) => {
+        try { out.value = fn(inp.value); } catch (err) { out.value = `Error: ${err.message}`; }
+      };
+
+      if (activeTool === 'b64') {
+        btns.innerHTML = `<button class="btn btn-sm btn-primary" id="ta1">Decode Base64 / Base64URL</button><button class="btn btn-sm" id="ta2">Encode Base64</button>`;
+        document.getElementById('ta1').onclick = () => setOut(b64DecodeSafe);
+        document.getElementById('ta2').onclick = () => setOut((v) => btoa(v));
+      } else if (activeTool === 'hex') {
+        btns.innerHTML = `<button class="btn btn-sm btn-primary" id="ta1">Hex → ASCII</button><button class="btn btn-sm" id="ta2">ASCII → Hex</button>`;
+        document.getElementById('ta1').onclick = () => setOut(hexToAscii);
+        document.getElementById('ta2').onclick = () => setOut(asciiToHex);
+      } else if (activeTool === 'rot') {
+        caesar.classList.remove('hidden');
+        btns.innerHTML = `<button class="btn btn-sm btn-primary" id="ta1">Apply Shift</button><button class="btn btn-sm" id="ta2">Quick ROT13</button>`;
+        document.getElementById('ta1').onclick = () => setOut((v) => rotN(v, Number(document.getElementById('caesarShift').value)));
+        document.getElementById('ta2').onclick = () => {
+          document.getElementById('caesarShift').value = 13;
+          document.getElementById('caesarShiftVal').textContent = '13';
+          setOut((v) => rotN(v, 13));
+        };
+      } else if (activeTool === 'url') {
+        btns.innerHTML = `<button class="btn btn-sm btn-primary" id="ta1">URL Decode</button><button class="btn btn-sm" id="ta2">URL Encode</button>`;
+        document.getElementById('ta1').onclick = () => setOut((v) => decodeURIComponent(v.trim()));
+        document.getElementById('ta2').onclick = () => setOut((v) => encodeURIComponent(v));
+      } else if (activeTool === 'rev') {
+        btns.innerHTML = `<button class="btn btn-sm btn-primary" id="ta1">Reverse (rev)</button><button class="btn btn-sm" id="ta2">Digit Mirror (9 − d)</button><button class="btn btn-sm btn-amber" id="ta3">rev | tr '0-9' '9876543210'</button>`;
+        document.getElementById('ta1').onclick = () => setOut((v) => revStr(v.trim()));
+        document.getElementById('ta2').onclick = () => setOut((v) => digitMirror(v.trim()));
+        document.getElementById('ta3').onclick = () => setOut((v) => digitMirror(revStr(v.trim())));
+      } else if (activeTool === 'md5') {
+        md5Note.classList.remove('hidden');
+        btns.innerHTML = `<button class="btn btn-sm btn-primary" id="ta1">Compute MD5 Hash</button>`;
+        document.getElementById('ta1').onclick = () => setOut((v) => {
+          const w = v.trim();
+          const h = md5(w);
+          const match = h === '2cc383d786abcd4e2664416370a97dee';
+          return `${h}${match ? '\n✓ MATCH against Stage 4 leaked.hash!' : ''}`;
+        });
+      }
+    }
+
+    // =========================================================================
+    //  STARTUP & EVENT BINDINGS
+    // =========================================================================
+    function showGame() {
+      document.getElementById('lobbyScreen').classList.add('hidden');
+      document.getElementById('gameApp').classList.remove('hidden');
+      startTimer();
+      renderMain();
+    }
+
+    function resetToLobby() {
+      stopTimer();
+      localStorage.removeItem(STORAGE_KEY);
+      state = null;
+      document.getElementById('gameApp').classList.add('hidden');
+      document.getElementById('lobbyScreen').classList.remove('hidden');
+      document.getElementById('resumeBtn').classList.add('hidden');
+    }
+
+    document.getElementById('startBtn').addEventListener('click', () => {
+      const team = document.getElementById('teamNameInput').value.trim() || 'Cyber Team';
+      const count = document.getElementById('playerCountInput').value || 1;
+      const roster = document.getElementById('rosterInput').value.trim();
+      state = defaultState(team, count, roster);
+      saveState();
+      showGame();
+      document.getElementById('letterModal').classList.remove('hidden');
+    });
+
+    document.getElementById('resumeBtn').addEventListener('click', () => {
+      const saved = loadState();
+      if (saved) { state = saved; showGame(); }
+    });
+
+    document.getElementById('openBoardLobbyBtn').addEventListener('click', () => {
+      renderBoard();
+      document.getElementById('boardModal').classList.remove('hidden');
+    });
+
+    document.getElementById('btnClearBoard').addEventListener('click', () => {
+      if (confirm('Clear local device scoreboard?')) {
+        localStorage.removeItem(BOARD_KEY);
+        renderBoard();
+      }
+    });
+
+    document.getElementById('btnShowLetter').addEventListener('click', () => {
+      document.getElementById('letterModal').classList.remove('hidden');
+    });
+    document.getElementById('btnShowToolkit').addEventListener('click', openToolkit);
+    document.getElementById('btnReset').addEventListener('click', () => {
+      if (confirm('Reset your current mission and return to the lobby?')) resetToLobby();
+    });
+
+    document.querySelectorAll('[data-close]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.getElementById(btn.dataset.close).classList.add('hidden');
+      });
+    });
+
+    document.querySelectorAll('.modal-backdrop').forEach((bd) => {
+      bd.addEventListener('click', (e) => {
+        if (e.target === bd) bd.classList.add('hidden');
+      });
+    });
+
+    document.getElementById('toolTabs').querySelectorAll('.tool-tab').forEach((tab) => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.tool-tab').forEach((t) => t.classList.remove('active'));
+        tab.classList.add('active');
+        activeTool = tab.dataset.tool;
+        renderToolkitActions();
+      });
+    });
+
+    document.getElementById('caesarShift').addEventListener('input', (e) => {
+      document.getElementById('caesarShiftVal').textContent = e.target.value;
+    });
+
+    // Check for existing session on load
+    const existing = loadState();
+    if (existing && existing.started) {
+      document.getElementById('resumeBtn').classList.remove('hidden');
+    }
+  </script>
+</body>
+</html>
